@@ -1,0 +1,27 @@
+networks:
+  proxy-public:
+    external: true
+
+services:
+  memos:
+    image: neosmemo/memos:stable
+    container_name: memos
+    volumes:
+      - ${DATA}/memos:/var/opt/memos
+    environment:
+      MEMOS_INSTANCE_URL: https://memos.${DOMAIN}
+    networks:
+      - proxy-public
+    labels:
+      glance.name: Memos
+      glance.icon: auto-invert sh:microsoft-onenote-dark
+      glance.url: https://memos.${DOMAIN}
+      glance.description: Notes
+      glance.category: Productivity
+
+      docker-volume-backup.stop-during-backup: "true"
+
+      traefik.enable: true      
+      traefik.http.routers.memos.rule: Host(`memos.${DOMAIN}`)
+      traefik.http.routers.memos.entrypoints: websecure
+      traefik.http.services.memos.loadbalancer.server.port: "5230"

@@ -1,0 +1,35 @@
+networks:
+  proxy-public:
+    external: true
+
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:latest
+    container_name: mealie
+    deploy:
+      resources:
+        limits:
+          memory: 1000M 
+    volumes:
+      - ${DATA}/mealie:/app/data/
+    environment:
+      # Set Backend ENV Variables Here
+      ALLOW_SIGNUP: ${SIGNUPS}
+      PUID: ${PUID}
+      PGID: ${PGID}
+      BASE_URL: https://mealie.${DOMAIN}
+      TZ: Europe/London
+    networks:
+      - proxy-public
+    labels:
+      glance.name: Mealie
+      glance.icon: si:mealie
+      glance.url: https://mealie.${DOMAIN}
+      glance.description: Recipes
+      glance.category: Productivity
+      glance.id: mealie
+
+      traefik.enable: true
+      traefik.http.routers.mealie.rule: Host(`mealie.${DOMAIN}`)
+      traefik.http.routers.mealie.entrypoints: websecure
+      traefik.http.services.mealie.loadbalancer.server.port: "9000"

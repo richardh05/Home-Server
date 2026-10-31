@@ -8,10 +8,13 @@ include:
   - job-ops/docker-compose.yml
   - linkding/docker-compose.yml
   - media/docker-compose.yml
+  - media/kavita.yml
   - minecraft/docker-compose.yml
   - network/docker-compose.yml
   - paperless/docker-compose.yml
   - productivity/docker-compose.yml
+  - productivity/mealie.yml
+  - productivity/memos.yml
   - restic/docker-compose.yml
   # - romm/docker-compose.yml
   # - vaultwarden/docker-compose.yml
