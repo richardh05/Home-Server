@@ -1,0 +1,28 @@
+networks:
+  proxy-public:
+    external: true
+
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    environment:
+      SIGNUPS_ALLOWED: ${SIGNUPS} # Deactivate this with "false" after you have created your account so that no strangers can register
+    volumes:
+      - ${DATA}/Vaultwarden:/data # the path before the : can be changed
+    networks:
+      - proxy-public
+    labels:
+      glance.name: Vaultwarden
+      glance.icon: si:vaultwarden
+      glance.url: https://vw.${DOMAIN}
+      glance.category: Productivity
+      glance.description: Passwords
+
+      docker-volume-backup.stop-during-backup: "true"
+
+      # https://github.com/dani-garcia/vaultwarden/wiki/Proxy-examples
+      traefik.enable: "true"
+      traefik.http.routers.vaultwarden.rule: Host(`vw.${DOMAIN}`)
+      traefik.http.routers.vaultwarden.entrypoints: websecure
+      traefik.http.services.vaultwarden.loadbalancer.server.port: "80"

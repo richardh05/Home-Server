@@ -1,0 +1,35 @@
+networks:
+  proxy-public:
+    external: true
+
+services:
+  actual_budget:
+    image: docker.io/actualbudget/actual-server:latest
+    # environment:
+      # See all options and more details at https://actualbudget.org/docs/config/
+    volumes:
+      - ${DATA}/actual_budget:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'node scripts/health-check.js']
+      # health check using self signed certs
+      # test: ['CMD-SHELL', 'NODE_EXTRA_CA_CERTS=/data/selfhost.crt node scripts/health-check.js']
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - proxy-public
+    labels:
+      glance.name: Actual Budget
+      glance.icon: si:actualbudget
+      glance.url: https://actual.${DOMAIN}
+      glance.description: Finances
+      glance.category: Productivity
+
+      docker-volume-backup.stop-during-backup: "true"
+
+      traefik.enable: true
+      traefik.http.routers.actual.rule: Host(`actual.${DOMAIN}`)
+      traefik.http.routers.actual.entrypoints: websecure
+      traefik.http.services.actual.loadbalancer.server.port: "5006"

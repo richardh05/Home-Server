@@ -5,17 +5,15 @@ include:
   - freshrss/docker-compose.yml
   - glance/docker-compose.yml
   - immich/docker-compose.yml
-  - job-ops/docker-compose.yml
-  - linkding/docker-compose.yml
   - media/docker-compose.yml
   - media/kavita.yml
   - minecraft/docker-compose.yml
   - network/docker-compose.yml
-  - paperless/docker-compose.yml
-  - productivity/docker-compose.yml
+  - productivity/actual.yml
+  - productivity/jobops.yml
+  - productivity/linkding.yml
   - productivity/mealie.yml
   - productivity/memos.yml
+  - productivity/paperless.yml
+  - productivity/vikunja.yml
   - restic/docker-compose.yml
-  # - romm/docker-compose.yml
-  # - vaultwarden/docker-compose.yml
-  # - wger/docker-compose.yml

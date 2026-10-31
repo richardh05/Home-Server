@@ -101,7 +101,7 @@ services:
       glance.icon: si:adguard
       glance.description: Adblock & DNS
       glance.category: System
-      glance.url: http://${URL}:3000
+      glance.url: http://${URL}:8060
     network_mode: host
     volumes:
       - ./work:/opt/adguardhome/work:rw

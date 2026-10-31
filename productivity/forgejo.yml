@@ -1,4 +1,9 @@
-forgejo:
+networks:
+  proxy-public:
+    external: true
+
+services:
+  forgejo:
     name: forgejo
     image: codeberg.org/forgejo/forgejo:15
     environment:
@@ -23,9 +28,6 @@ forgejo:
       docker-volume-backup.stop-during-backup: "true"
 
       traefik.enable: true
-      traefik.docker.network: "proxy-public"
-      
       traefik.http.routers.forge.rule: Host(`forgejo.${DOMAIN}`)
       traefik.http.routers.forge.entrypoints: websecure
-      traefik.http.routers.forge.tls: true
       traefik.http.services.forge.loadbalancer.server.port: "3000"

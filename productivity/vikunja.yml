@@ -1,0 +1,31 @@
+networks:
+  proxy-public:
+    external: true
+
+services:
+  vikunja:
+    image: vikunja/vikunja
+    environment:
+      VIKUNJA_SERVICE_JWTSECRET: ${VIKUNJA_SECRET}
+      VIKUNJA_SERVICE_PUBLICURL: https://vikunja.${DOMAIN}/
+      VIKUNJA_DATABASE_TYPE: sqlite
+    volumes:
+      - ${DATA}/vikunja/files:/app/vikunja/files
+      - ${DATA}/vikunja/db:/db
+    restart: unless-stopped
+    networks:
+      - proxy-public
+    labels:
+      glance.name: Vikunja
+      glance.icon: si:vikunja
+      glance.url: https://vikunja.${DOMAIN}
+      glance.description: Todo Lists
+      glance.category: Productivity
+      glance.id: vikunja
+
+      docker-volume-backup.stop-during-backup: "true"
+
+      traefik.enable: true
+      traefik.http.routers.vikunja.rule: Host(`vikunja.${DOMAIN}`)
+      traefik.http.routers.vikunja.entrypoints: websecure
+      traefik.http.services.vikunja.loadbalancer.server.port: "3456"

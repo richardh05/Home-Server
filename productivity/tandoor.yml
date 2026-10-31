@@ -1,0 +1,36 @@
+networks:
+  proxy-public:
+    external: true
+
+volumes:
+  tandoor_static:
+
+services:
+  tandoor:
+    restart: unless-stopped
+    image: vabene1111/recipes:latest
+    volumes:
+      - ${DATA}/tandoor_data:/opt/recipes/data
+      - ${DATA}/tandoor_media:/opt/recipes/mediafiles
+      - tandoor_static:/opt/recipes/staticfiles
+    environment:
+      - SECRET_KEY=${TANDOOR_SECRET}
+      - ALLOWED_HOSTS=*
+      - DB_ENGINE=django.db.backends.sqlite3
+      - POSTGRES_DB=/opt/recipes/data/recipes.db
+    networks:
+      - proxy-public
+    labels:
+      glance.name: Tandoor
+      glance.icon: auto-invert sh:tandoor-recipes-dark
+      glance.url: https://tandoor.${DOMAIN}
+      glance.description: Recipes
+      glance.category: Productivity
+      glance.id: tandoor
+
+      docker-volume-backup.stop-during-backup: "true"
+
+      traefik.enable: true
+      traefik.http.routers.tandoor.rule: Host(`tandoor.${DOMAIN}`)
+      traefik.http.routers.tandoor.entrypoints: websecure
+      traefik.http.services.tandoor.loadbalancer.server.port: "80"
