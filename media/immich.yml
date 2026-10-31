@@ -43,9 +43,7 @@ services:
       - ${PICTURES}:/pictures
       - /etc/localtime:/etc/localtime:ro
     env_file:
-      - config.env
-    ports:
-      - '2283:2283'
+      - immich.env
     depends_on:
       - redis
       - database
@@ -74,7 +72,7 @@ services:
     volumes:
       - model-cache:/cache
     env_file:
-      - config.env
+      - immich.env
     restart: unless-stopped
     healthcheck:
       disable: false

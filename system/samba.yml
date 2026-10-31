@@ -1,0 +1,33 @@
+services:
+  samba:
+    image: ghcr.io/servercontainers/samba:smbd-wsdd2-latest
+    container_name: samba
+    labels:
+      glance.name: Samba
+      glance.icon: si:protondrive
+      glance.description: Network Storage
+      glance.category: System
+      glance.url: smb://${URL}/Media
+    network_mode: host
+    environment:
+      SAMBA_GLOBAL_CONFIG_workgroup: WORKGROUP
+      ACCOUNT_richard: ${SAMBA_PASSWORD}
+      UID_richard: ${PUID}
+      GROUPS_richard: ${PGID}
+
+      ACCOUNT_person: ${SAMBA_PASSWORD}
+      UID_person: ${PUID}
+      GROUPS_person: ${PGID}
+
+      SAMBA_VOLUME_CONFIG_media: >
+        [Media];
+        path=/shares/media;
+        guest ok = no;
+        read only = no;
+        browseable = yes;
+        writable = yes;
+        force user = richard;
+        valid users = richard, person
+    volumes:
+      - ${MEDIA}:/shares/media
+    restart: unless-stopped

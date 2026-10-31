@@ -36,12 +36,9 @@ services:
 
       docker-volume-backup.stop-during-backup: "true"
       
-      traefik.enable: "true"
-      traefik.docker.network: "proxy-public"
-      
+      traefik.enable: "true"      
       traefik.http.routers.freshrss.rule: Host(`freshrss.${DOMAIN}`)
       traefik.http.routers.freshrss.entrypoints: websecure
-      traefik.http.routers.freshrss.tls: true
       traefik.http.services.freshrss.loadbalancer.server.port: "80"
 
   extension-sync:

@@ -28,7 +28,7 @@ services:
     - ${DATA}/romm_redis_data:/redis-data # Cached data for background tasks
     - ${GAMES}:/romm/library # Your game library. Check https://github.com/rommapp/romm?tab=readme-ov-file#folder-structure for more details.
     - ${GAMES}/assets:/romm/assets # Uploaded saves, states, etc.
-    - ./config:/romm/config # Path where config.yml is stored
+    - ./romm-config:/romm/config # Path where config.yml is stored
     networks:
     - proxy-public
     - romm-internal
@@ -51,11 +51,8 @@ services:
       glance.id: romm
 
       traefik.enable: true
-      traefik.docker.network: "proxy-public"
-
       traefik.http.routers.romm.rule: Host(`romm.${DOMAIN}`)
       traefik.http.routers.romm.entrypoints: websecure
-      traefik.http.routers.romm.tls: true
       traefik.http.services.romm.loadbalancer.server.port: "8080"
 
   romm-db:

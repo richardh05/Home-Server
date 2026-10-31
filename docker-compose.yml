@@ -1,14 +1,10 @@
 include:
   - arr/docker-compose.yml
-  - backups/docker-compose.yml
-  # - forgejo/docker-compose.yml
-  - freshrss/docker-compose.yml
-  - glance/docker-compose.yml
-  - immich/docker-compose.yml
-  - media/docker-compose.yml
+  - media/audiobookshelf.yml
+  - media/freshrss.yml
+  - media/immich.yml
+  - media/jellyfin.yml
   - media/kavita.yml
-  - minecraft/docker-compose.yml
-  - network/docker-compose.yml
   - productivity/actual.yml
   - productivity/jobops.yml
   - productivity/linkding.yml
@@ -16,4 +12,11 @@ include:
   - productivity/memos.yml
   - productivity/paperless.yml
   - productivity/vikunja.yml
-  - restic/docker-compose.yml
+  - system/adguard.yml
+  - system/backup-restic.yml
+  - system/backup-volumes.yml
+  - system/glance.yml
+  - system/samba.yml
+  - system/syncthing.yml
+  - system/tailscale.yml
+  - system/traefik.yml
