@@ -2,6 +2,9 @@ networks:
   proxy-public:
     external: true
 
+volumes:
+  traefik-certificates:
+
 services:
   traefik:
     image: traefik:v3.7
@@ -20,7 +23,7 @@ services:
       - ACME_EMAIL=${ACME_EMAIL}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./letsencrypt:/letsencrypt # Certificate storage location
+      - traefik-certificates:/letsencrypt # Certificate storage location
     networks:
       - proxy-public
     labels:

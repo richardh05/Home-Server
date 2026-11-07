@@ -3,6 +3,9 @@ networks:
     external: true
   romm-internal:
 
+volumes:
+  romm-resources:
+
 services:
   romm:
     image: rommapp/romm:latest
@@ -24,8 +27,7 @@ services:
     - ENABLE_SCHEDULED_UPDATE_LAUNCHBOX_METADATA=true
     - HASHEOUS_API_ENABLED=true
     volumes:
-    - ${DATA}/romm_resources:/romm/resources # Resources fetched from IGDB (covers, screenshots, etc.)
-    - ${DATA}/romm_redis_data:/redis-data # Cached data for background tasks
+    - romm-resources:/romm/resources # Resources fetched from IGDB (covers, screenshots, etc.)
     - ${GAMES}:/romm/library # Your game library. Check https://github.com/rommapp/romm?tab=readme-ov-file#folder-structure for more details.
     - ${GAMES}/assets:/romm/assets # Uploaded saves, states, etc.
     - ./romm-config:/romm/config # Path where config.yml is stored

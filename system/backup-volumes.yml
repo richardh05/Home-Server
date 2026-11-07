@@ -42,6 +42,9 @@ services:
         /data/[^/]*(postgres|redis|mariadb|tailscale|romm)[^/]*(/.*)?$\
         |/jellyfin/.*(metadata|cache|transcodes|trickplay|data/metadata).*$\
         |/syncthing/.*(index-.*|.*\\.log)$\
+        |/job-ops/visa-sponsors/*\
+        |/kavita/.*(backups|covers|temp|images|cache.db).*$\
+        |.*/cache(-long)?(/.*)?$\
         )"
 
       # S3 Credentials

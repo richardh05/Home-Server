@@ -1,6 +1,9 @@
 networks:
   proxy-public:
-    external: true  
+    external: true
+
+volumes:
+  freshrss-extensions:
 
 services:
   freshrss:
@@ -11,8 +14,8 @@ services:
       options:
         max-size: 10m
     volumes:
-      - ${DATA}/freshrss/data:/var/www/FreshRSS/data
-      - ${DATA}/freshrss/extensions:/var/www/FreshRSS/extensions
+      - ${DATA}/freshrss:/var/www/FreshRSS/data
+      - freshrss-extensions:/var/www/FreshRSS/extensions
     environment:
       TZ: Europe/London
       # Cron job to refresh feeds at specified minutes
@@ -45,6 +48,6 @@ services:
     image: alpine/git
     restart: "no"
     volumes:
-      - ${DATA}/freshrss/extensions:/extensions
+      - freshrss-extensions:/extensions
       - ./extensions.sh:/extensions.sh:ro
     entrypoint: ["/bin/sh", "/extensions.sh"]

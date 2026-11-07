@@ -38,8 +38,6 @@ services:
     restart: unless-stopped
     environment:
       - SECRET_KEY=${PLAYIT_SECRET}
-    volumes:
-      - ${DATA}/playit:/data
     networks:
       - mc-net
     labels:

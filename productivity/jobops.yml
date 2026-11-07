@@ -1,6 +1,10 @@
 networks:
   proxy-public:
     external: true
+
+volumes:
+  job-ops-cache:
+
 # https://github.com/DaKheera47/job-ops
 services:
   job-ops:
@@ -12,7 +16,7 @@ services:
       # Persist Tectonic's LaTeX support-bundle cache. Without this, every
       # container recreate re-downloads the support bundle on the first PDF
       # render, which is slow and can fail with HTTP 429 rate-limiting.
-      - ${DATA}/job-ops-cache:/tectonic-cache:/root/.cache/Tectonic
+      - job-ops-cache:/tectonic-cache:/root/.cache/Tectonic
     environment:
       - NODE_ENV=production
       - PORT=3001

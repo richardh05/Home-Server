@@ -1,3 +1,6 @@
+volumes:
+  adguardhome-work:
+
 services:
   adguardhome:
     image: adguard/adguardhome:latest
@@ -16,6 +19,6 @@ services:
       glance.url: http://${URL}:8060
     network_mode: host
     volumes:
-      - ./work:/opt/adguardhome/work:rw
-      - ./conf:/opt/adguardhome/conf:rw
+      - adguardhome-work:/opt/adguardhome/work:rw
+      - ${DATA}/adguardhome:/opt/adguardhome/conf:rw
     
