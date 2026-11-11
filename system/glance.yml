@@ -62,7 +62,7 @@ services:
     networks:
       - glance-net
 
-  socket-proxy:
+  socket-proxy-glance:
     container_name: glance-socket-proxy
     image: tecnativa/docker-socket-proxy:latest
     restart: unless-stopped

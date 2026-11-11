@@ -1,0 +1,54 @@
+networks:
+  sparkyfitness-network:
+    driver: bridge
+  proxy-public:
+    external: true
+  postgres-shared-network:
+
+services:
+  sparkyfitness-server:
+    image: codewithcj/sparkyfitness_server:latest # Use pre-built image
+    environment:
+      # --- Database Connection ---
+      SPARKY_FITNESS_DB_HOST: postgres-shared
+      SPARKY_FITNESS_DB_PORT: 5432
+      SPARKY_FITNESS_DB_NAME: sparky_db
+      SPARKY_FITNESS_DB_USER: sparky_user
+      SPARKY_FITNESS_DB_PASSWORD: ${SPARKY_PG_PASSWORD}
+      SPARKY_FITNESS_APP_DB_USER: sparky_user
+      SPARKY_FITNESS_APP_DB_PASSWORD: ${SPARKY_PG_PASSWORD}
+      SPARKY_FITNESS_FRONTEND_URL: https://sparky.${DOMAIN}
+      SPARKY_FITNESS_API_ENCRYPTION_KEY: ${SPARKY_SECRET_API} # openssl rand -hex 32
+      BETTER_AUTH_SECRET: ${SPARKY_SECRET_BETTERAUTH} # openssl rand -base64 32
+      TZ: Europe/London
+    networks:
+      - sparkyfitness-network
+      - postgres-shared-network
+    depends_on:
+      postgres-shared:
+        condition: service_healthy
+      postgres-provisioner:
+        condition: service_completed_successfully
+    volumes:
+      - ${DATA}/sparkyfitness-media:/app/SparkyFitnessServer/uploads # Mount volume for Profile pictures and excercise images
+
+  sparkyfitness-frontend:
+    image: codewithcj/sparkyfitness:latest
+    environment:
+      SPARKY_FITNESS_FRONTEND_URL: https://sparky.${DOMAIN}
+    networks:
+      - sparkyfitness-network
+      - proxy-public
+    depends_on:
+      - sparkyfitness-server
+    labels:
+      glance.name: SparkyFitness
+      glance.icon: si:fitbit
+      glance.description: Workouts
+      glance.category: Productivity
+      glance.url: https://sparky.${DOMAIN}
+
+      traefik.enable: true
+      traefik.http.routers.sparky.rule: Host(`sparky.${DOMAIN}`)
+      traefik.http.routers.sparky.entrypoints: websecure
+      traefik.http.services.sparky.loadbalancer.server.port: "80"

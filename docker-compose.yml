@@ -11,12 +11,94 @@ include:
   - productivity/mealie.yml
   - productivity/memos.yml
   - productivity/paperless.yml
+  - productivity/reactive-resume.yml
+  - productivity/sparky-fitness.yml
   - productivity/vikunja.yml
   - system/adguard.yml
   - system/backup-restic.yml
   - system/backup-volumes.yml
+  - system/dockhand.yml
   - system/glance.yml
   - system/samba.yml
   - system/syncthing.yml
   - system/tailscale.yml
   - system/traefik.yml
+
+networks:
+  postgres-shared-network:
+    name: postgres-shared-network
+
+services:
+  postgres-shared:
+    image: postgres:18
+    container_name: postgres-shared
+    restart: unless-stopped
+    networks:
+      - postgres-shared-network
+    environment:
+      POSTGRES_USER: postgres_user
+      POSTGRES_PASSWORD: ${SHARED_PG_PASSWORD}
+    volumes:
+      - ${DATA}/postgres-shared2:/var/lib/postgresql/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres_user"]      
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  postgres-provisioner:
+    image: postgres:18
+    restart: "no"
+    depends_on:
+      postgres-shared:
+        condition: service_healthy
+    networks:
+      - postgres-shared-network
+    environment:
+      PGHOST: postgres-shared
+      PGUSER: postgres_user
+      PGPASSWORD: ${SHARED_PG_PASSWORD}
+      # Format: "db_name:user:password" separated by spaces
+      DATABASES: >-
+        rxresume_db:rxresume_user:${RXRESUME_PG_PASSWORD}
+        sparky_db:sparky_user:${SPARKY_PG_PASSWORD}
+        dockhand_db:dockhand_user:${DOCKHAND_PG_PASSWORD}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        for item in $$DATABASES; do
+          DB=$$(echo "$$item" | cut -d: -f1)
+          USR=$$(echo "$$item" | cut -d: -f2)
+          PASS=$$(echo "$$item" | cut -d: -f3)
+
+          echo "Ensuring user: $$USR..."
+          psql -tc "SELECT 1 FROM pg_roles WHERE rolname = '$$USR'" | grep -q 1 || \
+          psql -c "CREATE USER $$USR WITH ENCRYPTED PASSWORD '$$PASS';"
+
+          echo "Ensuring database: $$DB..."
+          psql -tc "SELECT 1 FROM pg_database WHERE datname = '$$DB'" | grep -q 1 || \
+          psql -c "CREATE DATABASE $$DB OWNER $$USR;"
+        done
+
+  # postgres-backup:
+  #   image: prodrigestivill/postgres-backup-local:18
+  #   container_name: postgres-backup
+  #   restart: unless-stopped
+  #   depends_on:
+  #     postgres-shared:
+  #       condition: service_healthy
+  #   networks:
+  #     - postgres-shared-network
+  #   environment:
+  #     POSTGRES_HOST: postgres-shared
+  #     POSTGRES_USER: postgres_user
+  #     POSTGRES_PASSWORD: ${SHARED_PG_PASSWORD}
+  #     POSTGRES_DB: "all" # Dumps every tenant DB into separate compressed archives
+  #     SCHEDULE: "@daily"
+  #     BACKUP_KEEP_DAYS: 7
+  #     BACKUP_KEEP_WEEKS: 4
+  #     BACKUP_KEEP_MONTHS: 6
+  #   volumes:
+  #     - ${BACKUPS}/postgres:/backups

@@ -1,0 +1,35 @@
+networks:
+  proxy-public:
+    external: true
+  postgres-shared-network:
+
+services:
+  reactive-resume:
+    image: amruthpillai/reactive-resume:latest
+    restart: unless-stopped
+    volumes:
+      - ${DATA}/rxresume-uploads:/app/data
+    depends_on:
+      postgres-shared:
+        condition: service_healthy
+      postgres-provisioner:
+        condition: service_completed_successfully
+    networks:
+      - proxy-public
+      - postgres-shared-network
+    environment:
+      - APP_URL=https://rxresume.${DOMAIN}
+      - DATABASE_URL=postgresql://rxresume_user:${RXRESUME_PG_PASSWORD}@postgres-shared:5432/rxresume_db
+      - AUTH_SECRET=${RXRESUME_SECRET} #openssl rand -hex 32
+      - TZ=Europe/London
+    labels:
+      glance.name: Reactive Resume
+      glance.icon: si:reactiveresume
+      glance.description: CV
+      glance.category: Productivity
+      glance.url: https://rxresume.${DOMAIN}
+
+      traefik.enable: true
+      traefik.http.routers.resume.rule: Host(`rxresume.${DOMAIN}`)
+      traefik.http.routers.resume.entrypoints: websecure
+      traefik.http.services.resume.loadbalancer.server.port: "3000"

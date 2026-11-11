@@ -1,0 +1,70 @@
+networks:
+  proxy-public:
+    external: true
+  postgres-shared-network:
+  socket-proxy:
+    internal: true
+
+services:
+  dockhand:
+    image: fnsys/dockhand:latest
+    container_name: dockhand
+    depends_on:
+      socket-proxy:
+        condition: service_started
+      postgres-shared:
+        condition: service_healthy
+      postgres-provisioner:
+        condition: service_completed_successfully
+    volumes:
+      - ${DATA}/dockhand:/app/data
+    networks:
+      - proxy-public
+      - socket-proxy
+      - postgres-shared-network
+    environment:
+      - DATABASE_URL=postgres://dockhand_user:${DOCKHAND_PG_PASSWORD}@postgres-shared:5432/dockhand_db
+    labels:
+      glance.name: Dockhand
+      glance.icon: si:docker
+      glance.description: Container Management
+      glance.category: System
+      glance.url: https://dockhand.${DOMAIN}
+
+      traefik.enable: true
+      traefik.http.routers.dockhand.rule: Host(`dockhand.${DOMAIN}`)
+      traefik.http.routers.dockhand.entrypoints: websecure
+      traefik.http.services.dockhand.loadbalancer.server.port: "3000"
+
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy
+    container_name: socket-proxy
+    restart: unless-stopped
+    environment:
+      # Required for Dockhand core functionality
+      - CONTAINERS=1
+      - IMAGES=1
+      - NETWORKS=1
+      - VOLUMES=1
+      - EVENTS=1
+      - POST=1
+      - DELETE=1
+      # Required for dashboard host info and disk usage
+      - INFO=1
+      - SYSTEM=1
+      # Required for vulnerability scanning
+      - ALLOW_START=1
+      - ALLOW_STOP=1
+      - ALLOW_RESTARTS=1
+      # Required to view container logs, AND for vulnerability scanning:
+      # Dockhand reads the scanner container's output through the logs API
+      - ALLOW_LOGS=1
+      # Optional: enable for the container terminal, volume browsing,
+      # and the in-container file browser (all use the Docker exec API)
+      - EXEC=1
+      # With THIS proxy (tecnativa) backups need no extra variable: the helper's archive calls are covered by CONTAINERS=1, and POST=1 lets a non-GET request through. 
+      # linuxserver/socket-proxy is different - see the note below.
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - socket-proxy
