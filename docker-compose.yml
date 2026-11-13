@@ -1,13 +1,13 @@
 include:
   - arr/docker-compose.yml
   - media/audiobookshelf.yml
-  - media/freshrss.yml
   - media/immich.yml
   - media/jellyfin.yml
   - media/kavita.yml
+  - media/miniflux.yml
   - productivity/actual.yml
   - productivity/jobops.yml
-  - productivity/linkding.yml
+  - productivity/linkwarden.yml
   - productivity/mealie.yml
   - productivity/memos.yml
   - productivity/paperless.yml
@@ -64,6 +64,8 @@ services:
         rxresume_db:rxresume_user:${RXRESUME_PG_PASSWORD}
         sparky_db:sparky_user:${SPARKY_PG_PASSWORD}
         dockhand_db:dockhand_user:${DOCKHAND_PG_PASSWORD}
+        miniflux_db:miniflux_user:${MINIFLUX_PG_PASSWORD}
+        linkwarden_db:linkwarden_user:${LINKWARDEN_PG_PASSWORD}
     entrypoint:
       - /bin/sh
       - -c

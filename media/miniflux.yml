@@ -1,0 +1,35 @@
+networks:
+  proxy-public:
+    external: true
+  postgres-shared-network:
+
+services:
+  miniflux:
+    image: miniflux/miniflux:latest
+    container_name: miniflux
+    depends_on:
+      postgres-shared:
+        condition: service_healthy
+      postgres-provisioner:
+        condition: service_completed_successfully
+    networks:
+      - proxy-public
+      - postgres-shared-network
+    environment:
+      - DATABASE_URL=postgres://miniflux_user:${MINIFLUX_PG_PASSWORD}@postgres-shared/miniflux_db?sslmode=disable
+      - RUN_MIGRATIONS=1
+      - CREATE_ADMIN=1
+      - ADMIN_USERNAME=richard
+      - ADMIN_PASSWORD=QfTB6v0c9f0wXbvaqTPLRgU70B6bh3kYUrvx
+      - BASE_URL=https://miniflux.${DOMAIN}
+    labels:
+      glance.name: Miniflux
+      glance.icon: auto-invert sh:miniflux-dark
+      glance.description: Articles
+      glance.category: Media
+      glance.url: https://miniflux.${DOMAIN}/
+      
+      traefik.enable: "true"      
+      traefik.http.routers.miniflux.rule: Host(`miniflux.${DOMAIN}`)
+      traefik.http.routers.miniflux.entrypoints: websecure
+      traefik.http.services.miniflux.loadbalancer.server.port: "8080"
