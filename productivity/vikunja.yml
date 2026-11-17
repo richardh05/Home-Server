@@ -1,20 +1,30 @@
 networks:
   proxy-public:
     external: true
+  postgres-shared-network:
 
 services:
   vikunja:
     image: vikunja/vikunja
+    container_name: vikunja
     environment:
       VIKUNJA_SERVICE_JWTSECRET: ${VIKUNJA_SECRET}
       VIKUNJA_SERVICE_PUBLICURL: https://vikunja.${DOMAIN}/
-      VIKUNJA_DATABASE_TYPE: sqlite
+      VIKUNJA_DATABASE_TYPE: postgres
+      VIKUNJA_DATABASE_HOST: postgres-shared
+      VIKUNJA_DATABASE_USER: vikunja_user
+      VIKUNJA_DATABASE_PASSWORD: "${VIKUNJA_PG_PASSWORD}"
+      VIKUNJA_DATABASE_DATABASE: vikunja_db
     volumes:
       - ${DATA}/vikunja/files:/app/vikunja/files
-      - ${DATA}/vikunja/db:/db
-    restart: unless-stopped
     networks:
       - proxy-public
+      - postgres-shared-network
+    depends_on:
+      postgres-shared:
+        condition: service_healthy
+      postgres-provisioner:
+        condition: service_completed_successfully
     labels:
       glance.name: Vikunja
       glance.icon: si:vikunja
@@ -22,8 +32,6 @@ services:
       glance.description: Todo Lists
       glance.category: Productivity
       glance.id: vikunja
-
-      docker-volume-backup.stop-during-backup: "true"
 
       traefik.enable: true
       traefik.http.routers.vikunja.rule: Host(`vikunja.${DOMAIN}`)

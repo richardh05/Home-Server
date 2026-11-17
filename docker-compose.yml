@@ -66,6 +66,9 @@ services:
         dockhand_db:dockhand_user:${DOCKHAND_PG_PASSWORD}
         miniflux_db:miniflux_user:${MINIFLUX_PG_PASSWORD}
         linkwarden_db:linkwarden_user:${LINKWARDEN_PG_PASSWORD}
+        vikunja_db:vikunja_user:${VIKUNJA_PG_PASSWORD}
+        mealie_db:mealie_user:${MEALIE_PG_PASSWORD}
+        paperless_db:paperless_user:${PAPERLESS_PG_PASSWORD}
     entrypoint:
       - /bin/sh
       - -c

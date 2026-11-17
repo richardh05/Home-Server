@@ -3,6 +3,7 @@ networks:
     external: true
   paperless-internal:
     driver: bridge
+  postgres-shared-network:
 
 services:
   paperless-broker:
@@ -19,17 +20,23 @@ services:
     restart: unless-stopped
     depends_on:
       - paperless-broker
+      - postgres-shared
     networks:
       - proxy-public
       - paperless-internal
+      - postgres-shared-network
     volumes:
-      - ${DATA}/paperless:/usr/src/paperless/data
+      # - ${DATA}/paperless:/usr/src/paperless/data
       - ${MEDIA}/Paperless:/usr/src/paperless/media
       - ${MEDIA}/Paperless/consume:/usr/src/paperless/consume
       - ${MEDIA}/Paperless/export:/usr/src/paperless/export
     environment:
       PAPERLESS_REDIS: redis://paperless-broker:6379
-      PAPERLESS_DBENGINE: sqlite
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: postgres-shared
+      PAPERLESS_DBNAME: paperless_db
+      PAPERLESS_DBUSER: paperless_user
+      PAPERLESS_DBPASS: ${PAPERLESS_PG_PASSWORD}
       PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET}
       PAPERLESS_URL: "https://paperless.${DOMAIN}"
       PAPERLESS_CSRF_ALLOWED_ORIGINS: "https://paperless.${DOMAIN}"
@@ -47,12 +54,7 @@ services:
       glance.category: Productivity
       glance.id: paperlessngx
 
-      docker-volume-backup.stop-during-backup: "true"
-
-      traefik.enable: true
-      traefik.docker.network: "proxy-public"
-      
+      traefik.enable: true      
       traefik.http.routers.paperless.rule: Host(`paperless.${DOMAIN}`)
       traefik.http.routers.paperless.entrypoints: websecure
-      traefik.http.routers.paperless.tls: true
       traefik.http.services.paperless.loadbalancer.server.port: "8000"
