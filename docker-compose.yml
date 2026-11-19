@@ -30,9 +30,10 @@ networks:
 
 services:
   postgres-shared:
-    image: postgres:18
+    image: tensorchord/vchord-postgres:pg18-v1.1.1
     container_name: postgres-shared
     restart: unless-stopped
+    command: ["postgres", "-c", "shared_preload_libraries=vchord.so"]
     networks:
       - postgres-shared-network
     environment:
@@ -48,7 +49,8 @@ services:
       start_period: 10s
 
   postgres-provisioner:
-    image: postgres:18
+    image: tensorchord/vchord-postgres:pg18-v1.1.1
+    container_name: postgres-provisioner
     restart: "no"
     depends_on:
       postgres-shared:

@@ -10,29 +10,11 @@
 networks:
   proxy-public:
     external: true
-
-name: immich
+  postgres-shared-network:
 
 services:
   immich-server:
     container_name: immich_server
-    labels:
-      glance.name: Immich
-      glance.icon: si:immich
-      glance.url: https://immich.${DOMAIN}/
-      glance.description: Photos
-      glance.category: Media
-      glance.id: immich
-
-      docker-volume-backup.stop-during-backup: "true"
-      
-      traefik.enable: "true"
-      traefik.docker.network: "proxy-public"
-      
-      traefik.http.routers.immich.rule: Host(`immich.${DOMAIN}`)
-      traefik.http.routers.immich.entrypoints: websecure
-      traefik.http.routers.immich.tls: true
-      traefik.http.services.immich.loadbalancer.server.port: "2283"
     image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
     # extends:
     #   file: hwaccel.transcoding.yml
@@ -42,11 +24,11 @@ services:
       - ${IMMICH_UPLOAD_LOCATION}:/data
       - ${PICTURES}:/pictures
       - /etc/localtime:/etc/localtime:ro
-    env_file:
-      - immich.env
     depends_on:
-      - redis
-      - database
+      redis:
+        condition: service_healthy
+      postgres-shared:
+        condition: service_healthy
     restart: unless-stopped
     healthcheck:
       disable: false
@@ -57,6 +39,25 @@ services:
     networks:
       - default
       - proxy-public
+      - postgres-shared-network
+    environment:
+      DB_HOSTNAME: postgres-shared
+      DB_PORT: 5432
+      DB_DATABASE_NAME: immich_db
+      DB_USERNAME: immich_user
+      DB_PASSWORD: ${IMMICH_PG_PASSWORD}
+    labels:
+      glance.name: Immich
+      glance.icon: si:immich
+      glance.url: https://immich.${DOMAIN}/
+      glance.description: Photos
+      glance.category: Media
+      glance.id: immich
+      
+      traefik.enable: "true"
+      traefik.http.routers.immich.rule: Host(`immich.${DOMAIN}`)
+      traefik.http.routers.immich.entrypoints: websecure
+      traefik.http.services.immich.loadbalancer.server.port: "2283"
 
   immich-machine-learning:
     container_name: immich_machine_learning
@@ -71,8 +72,6 @@ services:
     #   service: cpu # set to one of [armnn, cuda, rocm, openvino, openvino-wsl, rknn] for accelerated inference - use the `-wsl` version for WSL2 where applicable
     volumes:
       - model-cache:/cache
-    env_file:
-      - immich.env
     restart: unless-stopped
     healthcheck:
       disable: false
@@ -86,30 +85,9 @@ services:
     labels:
       glance.parent: immich
       glance.name: Redis
-    image: docker.io/valkey/valkey:8-bookworm@sha256:fea8b3e67b15729d4bb70589eb03367bab9ad1ee89c876f54327fc7c6e618571
+    image: docker.io/valkey/valkey:9-alpine
     healthcheck:
       test: redis-cli ping || exit 1
-    restart: unless-stopped
-
-  database:
-    container_name: immich_postgres
-    labels:
-      glance.parent: immich
-      glance.name: Database
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:41eacbe83eca995561fe43814fd4891e16e39632806253848efaf04d3c8a8b84
-    environment:
-      POSTGRES_PASSWORD: ${IMMICH_DB_PASSWORD}
-      POSTGRES_USER: ${IMMICH_DB_USERNAME}
-      POSTGRES_DB: ${IMMICH_DB_DATABASE_NAME}
-      POSTGRES_INITDB_ARGS: '--data-checksums'
-      # Uncomment the DB_STORAGE_TYPE: 'HDD' var if your database isn't stored on SSDs
-      # DB_STORAGE_TYPE: 'HDD'
-    volumes:
-      # Do not edit the next line. If you want to change the database storage location on your system, edit the value of DB_DATA_LOCATION in the .env file
-      - ${IMMICH_DB_DATA_LOCATION}:/var/lib/postgresql/data
-    ports:
-      - '5432:5432'
-    shm_size: 128mb
     restart: unless-stopped
 
 volumes:
