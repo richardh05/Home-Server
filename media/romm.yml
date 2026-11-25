@@ -10,13 +10,13 @@ services:
   romm:
     image: rommapp/romm:latest
     container_name: romm
-    restart: unless-stopped
-
     environment:
-    - DB_HOST=romm-db
-    - DB_NAME=${ROMM_DB_NAME}
-    - DB_USER=${ROMM_DB_USER}
-    - DB_PASSWD=${ROMM_DB_PASSWORD}
+    - ROMM_DB_DRIVER=postgresql
+    - DB_PORT=5432
+    - DB_HOST=postgres-shared
+    - DB_NAME=romm_db
+    - DB_USER=romm_user
+    - DB_PASSWD=${ROMM_PG_PASSWORD}
     - ROMM_AUTH_SECRET_KEY=${ROMM_AUTH_SECRET_KEY}
     - SCREENSCRAPER_USER=${ROMM_SCREENSCRAPER_USER}
     - SCREENSCRAPER_PASSWORD=${ROMM_SCREENSCRAPER_PASSWORD}
@@ -33,11 +33,11 @@ services:
     - ./romm-config:/romm/config # Path where config.yml is stored
     networks:
     - proxy-public
+    - postgres-shared-network
     - romm-internal
     depends_on:
-      romm-db:
+      postgres-shared:
         condition: service_healthy
-        restart: true
     deploy:
       resources:
         limits:
@@ -46,7 +46,7 @@ services:
           memory: 256M
     labels:
       glance.name: Romm
-      glance.icon: si:itchdotio
+      glance.icon: auto-invert sh:romm-dark
       glance.description: Retro Games
       glance.category: Media
       glance.url: https://romm.${DOMAIN}
@@ -56,27 +56,3 @@ services:
       traefik.http.routers.romm.rule: Host(`romm.${DOMAIN}`)
       traefik.http.routers.romm.entrypoints: websecure
       traefik.http.services.romm.loadbalancer.server.port: "8080"
-
-  romm-db:
-    image: mariadb:latest
-    container_name: romm-db
-    restart: unless-stopped
-    labels:
-      glance.parent: romm
-      glance.name: Database
-    environment:
-      - MARIADB_ROOT_PASSWORD=${ROMM_DB_ROOT_PASSWORD} # Use a unique, secure password
-      - MARIADB_DATABASE=${ROMM_DB_NAME}
-      - MARIADB_USER=${ROMM_DB_USER}
-      - MARIADB_PASSWORD=${ROMM_DB_PASSWORD}
-    volumes:
-      - ${DATA}/romm-mariadb:/var/lib/mysql
-    healthcheck:
-      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
-      start_period: 30s
-      start_interval: 10s
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - romm-internal

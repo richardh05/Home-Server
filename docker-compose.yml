@@ -5,6 +5,7 @@ include:
   - media/jellyfin.yml
   - media/kavita.yml
   - media/miniflux.yml
+  - media/romm.yml
   - productivity/actual.yml
   - productivity/jobops.yml
   - productivity/linkwarden.yml
@@ -71,6 +72,7 @@ services:
         vikunja_db:vikunja_user:${VIKUNJA_PG_PASSWORD}
         mealie_db:mealie_user:${MEALIE_PG_PASSWORD}
         paperless_db:paperless_user:${PAPERLESS_PG_PASSWORD}
+        romm_db:romm_user:${ROMM_PG_PASSWORD}
     entrypoint:
       - /bin/sh
       - -c
