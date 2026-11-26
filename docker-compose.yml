@@ -16,8 +16,7 @@ include:
   - productivity/sparky-fitness.yml
   - productivity/vikunja.yml
   - system/adguard.yml
-  - system/backup-restic.yml
-  - system/backup-volumes.yml
+  - system/backrest.yml
   - system/dockhand.yml
   - system/glance.yml
   - system/samba.yml
@@ -42,6 +41,7 @@ services:
       POSTGRES_PASSWORD: ${SHARED_PG_PASSWORD}
     volumes:
       - ${DATA}/postgres-shared2:/var/lib/postgresql/
+      - ${PG_BACKUP_DUMP}:/backups
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres_user"]      
       interval: 5s

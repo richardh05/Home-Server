@@ -1,0 +1,72 @@
+networks:
+  proxy-public:
+    external: true
+  backrest-socket:
+    internal: true
+
+volumes:
+  backrest_cache:
+  backrest_tmp:
+
+services:
+  backrest:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM ghcr.io/garethgeorge/backrest:latest
+        RUN apk add --no-cache docker-cli
+    container_name: backrest
+    restart: unless-stopped
+    depends_on:
+      - socket-proxy
+    volumes:
+      - ${DATA}/backrest:/data
+      - ${DATA}/backrest-config:/config
+      - backrest_cache:/cache
+      - backrest_tmp:/tmp
+      # Target local repository storage
+      - ${BACKUPS}:/backups
+      # Source data volumes
+      - ${PG_BACKUP_DUMP}:/pg-dumps:ro
+      - ${DATA}:/volumes:ro
+      - ${PICTURES}:/media/photos:ro
+      - ${IMMICH_UPLOAD_LOCATION}/library:/media/immich/library:ro
+      - ${IMMICH_UPLOAD_LOCATION}/upload:/media/immich/upload:ro
+      - ${IMMICH_UPLOAD_LOCATION}/profile:/media/immich/profile:ro
+    environment:
+      - BACKREST_DATA=/data
+      - BACKREST_CONFIG=/config/config.json
+      - XDG_CACHE_HOME=/cache
+      - TMPDIR=/tmp
+      - TZ=Europe/London
+      - DOCKER_HOST=tcp://socket-proxy:2375
+    networks:
+      - proxy-public
+      - backrest-socket
+    labels:
+      glance.name: Backrest
+      glance.icon: auto-invert sh:backrest-dark
+      glance.description: Backups
+      glance.category: System
+      glance.url: https://backrest.${DOMAIN}
+
+      traefik.enable: true
+      traefik.http.routers.backrest.rule: Host(`backrest.${DOMAIN}`)
+      traefik.http.routers.backrest.entrypoints: websecure
+      traefik.http.services.backrest.loadbalancer.server.port: "9898"
+  
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: backrest-socket-proxy
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - CONTAINERS=1
+      - ALLOW_STOP=1
+      - ALLOW_START=1
+      # Set EXEC=1 ONLY if you plan to run `docker exec ... pg_dumpall` from Backrest.
+      # Leave at 0 if using a separate Postgres dump container or network pg_dumpall.
+      - EXEC=1
+    networks:
+      - backrest-socket
