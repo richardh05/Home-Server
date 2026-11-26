@@ -15,7 +15,8 @@ services:
     dns:
       - 127.0.0.1
     env_file: hotio.env
-    restart: unless-stopped
+    networks:
+      - proxy-public
     labels:
       glance.name: qBittorrent
       glance.icon: si:qbittorrent

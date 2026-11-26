@@ -16,7 +16,7 @@ services:
       VIKUNJA_DATABASE_PASSWORD: "${VIKUNJA_PG_PASSWORD}"
       VIKUNJA_DATABASE_DATABASE: vikunja_db
     volumes:
-      - ${DATA}/vikunja/files:/app/vikunja/files
+      - ${DATA}/vikunja-files:/app/vikunja/files
     networks:
       - proxy-public
       - postgres-shared-network

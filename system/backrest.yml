@@ -34,10 +34,6 @@ services:
       - ${IMMICH_UPLOAD_LOCATION}/upload:/media/immich/upload:ro
       - ${IMMICH_UPLOAD_LOCATION}/profile:/media/immich/profile:ro
     environment:
-      - BACKREST_DATA=/data
-      - BACKREST_CONFIG=/config/config.json
-      - XDG_CACHE_HOME=/cache
-      - TMPDIR=/tmp
       - TZ=Europe/London
       - DOCKER_HOST=tcp://socket-proxy:2375
     networks:
